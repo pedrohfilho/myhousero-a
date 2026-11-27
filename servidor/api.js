@@ -13,7 +13,8 @@ const SEGREDO =
   process.env.SEGREDO ||
   process.env.KV_REST_API_TOKEN ||
   process.env.UPSTASH_REDIS_REST_TOKEN ||
-  (process.env.VERCEL ? crypto.randomBytes(32).toString('hex') : 'conecta-campo-somente-no-computador-local');
+  // Sem nada configurado: chave fixa do projeto, igual em todas as cópias do servidor no Vercel.
+  `conecta-campos-${process.env.VERCEL_PROJECT_ID || 'local'}`;
 const VALIDADE_LOGIN_DIAS = 7;
 
 // ---------- Senhas e login ----------
