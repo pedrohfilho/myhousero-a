@@ -5,7 +5,8 @@ const ROTAS = [
   [/^#\/?$/, telaRaiz, 'todos'],
   [/^#\/buscar$/, telaInicio, 'todos'],
   [/^#\/maquina\/([\w-]+)$/, telaMaquina, 'todos'],
-  [/^#\/entrar$/, telaEntrar, 'todos'],
+  [/^#\/login$/, telaEntrar, 'todos'],
+  [/^#\/entrar$/, () => irPara('#/login'), 'todos'], // endereço antigo: continua funcionando
   [/^#\/cadastro$/, telaCadastro, 'todos'],
   [/^#\/creditos$/, telaCreditos, 'todos'],
   [/^#\/guia(?:\/([\w-]+))?$/, telaGuia, 'todos'],
@@ -21,9 +22,9 @@ const ROTAS = [
   [/^#\/admin\/reservas$/, telaAdminReservas, 'admin'],
 ];
 
-// Sem login: tela de entrar. Usuário: busca. Admin: painel.
+// Sem login: boas-vindas. Usuário: busca. Admin: painel.
 function telaRaiz(app) {
-  if (!Dados.eu) return telaEntrar(app);
+  if (!Dados.eu) return telaBoasVindas(app);
   if (Dados.admin) return irPara('#/admin');
   telaInicio(app);
 }
@@ -52,7 +53,7 @@ function irPara(hash) {
 
 function itensMenu() {
   const eu = Dados.eu;
-  if (!eu) return [['#/buscar', 'trator', 'Máquinas'], ['#/entrar', 'pessoa', 'Entrar']];
+  if (!eu) return [['#/', 'casa', 'Início'], ['#/buscar', 'trator', 'Máquinas'], ['#/login', 'pessoa', 'Entrar']];
   if (eu.papel === 'admin') {
     return [['#/admin', 'painel', 'Painel'], ['#/admin/usuarios', 'grupo', 'Usuários'], ['#/admin/maquinas', 'trator', 'Máquinas'], ['#/admin/reservas', 'calendario', 'Aluguéis'], ['#/perfil', 'pessoa', 'Perfil']];
   }
@@ -62,7 +63,7 @@ function itensMenu() {
 function atualizarMenu() {
   const rota = location.hash || '#/';
   const ativo = (alvo) => {
-    if (alvo === '#/') return ['#/', '#'].includes(rota) || rota.startsWith('#/maquina/');
+    if (alvo === '#/') return ['#/', '#'].includes(rota) || (!!Dados.eu && rota.startsWith('#/maquina/'));
     if (alvo === '#/buscar') return rota === '#/buscar' || rota.startsWith('#/maquina/');
     if (alvo === '#/admin') return rota === '#/admin';
     if (alvo === '#/minhas-maquinas') return rota === alvo || rota.startsWith('#/anunciar');
@@ -73,7 +74,11 @@ function atualizarMenu() {
     .join('');
   const eu = Dados.eu;
   document.getElementById('quem').innerHTML = eu ? `<span class="avatar pequeno">${esc(eu.nome.charAt(0))}</span> ${esc(primeiroNome(eu.nome))}${eu.papel === 'admin' ? ' · Admin' : ''}` : '';
-  document.body.classList.toggle('sem-menu', !eu && ['#/', '#', '#/entrar'].includes(rota));
+  document.body.classList.toggle('sem-menu', !eu && ['#/login', '#/entrar'].includes(rota));
+  document.body.classList.toggle('na-inicial', !eu && ['#/', '#'].includes(rota));
+  document.body.classList.toggle('deslogado', !eu);
+  document.getElementById('acoes-topo').innerHTML = eu ? '' :
+    `<a href="#/buscar" class="topo-maquinas">Máquinas</a><a href="#/login" class="topo-entrar">Entrar</a><a href="#/cadastro" class="topo-comecar">Começar agora</a>`;
 }
 
 function navegar() {

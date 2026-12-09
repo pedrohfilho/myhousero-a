@@ -20,6 +20,7 @@ function telaEntrar(app) {
       <header class="entrar-topo">
         <h1><img class="logo" src="img/logo.png" alt="Conecta Campos — aluguel de maquinário agrícola" width="552" height="552"></h1>
         <a href="#/buscar" class="link-ver">${icone('olho')} Só quero ver as máquinas</a>
+        <a href="#/" class="link-ver">${icone('voltar')} Voltar ao início</a>
       </header>
 
       <form id="form-entrar" class="bloco entrar-form">
@@ -52,7 +53,7 @@ function telaEntrar(app) {
       avisar(`${saudacao()}, ${primeiroNome(Dados.eu.nome)}!`);
       const destino = sessionStorage.getItem('cc_depois_entrar');
       sessionStorage.removeItem('cc_depois_entrar');
-      irPara(Dados.admin ? '#/admin' : destino && destino !== '#/entrar' ? destino : '#/');
+      irPara(Dados.admin ? '#/admin' : destino && !['#/entrar', '#/login', '#/', '#'].includes(destino) ? destino : '#/');
     } catch (e) {
       avisar(e.message, 'erro');
     }
@@ -87,7 +88,7 @@ function telaCadastro(app) {
       <label>Nome da fazenda <small>(opcional)</small><input name="fazenda"></label>
       <label class="check"><input type="checkbox" name="aceite" required> Concordo com os termos de uso e com o cuidado dos meus dados</label>
       <button class="btn btn-grande">Criar conta</button>
-      <p class="centro">Já tem conta? <a href="#/entrar">Entrar</a></p>
+      <p class="centro">Já tem conta? <a href="#/login">Entrar</a></p>
     </form>`;
 
   app.querySelector('#form-cadastro').addEventListener('submit', async (e) => {
@@ -134,7 +135,7 @@ function telaPerfil(app) {
     await Api.chamar('POST', '/sair').catch(() => {});
     Api.guardarToken(null);
     await Dados.carregar();
-    location.hash = '#/entrar';
+    location.hash = '#/login';
   });
 }
 

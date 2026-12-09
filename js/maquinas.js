@@ -392,7 +392,7 @@ function telaMaquina(app, id) {
     if (!eu) {
       avisar('Entre na sua conta para pedir o aluguel.', 'erro');
       sessionStorage.setItem('cc_depois_entrar', location.hash);
-      irPara('#/entrar');
+      irPara('#/login');
       return;
     }
     const r = calcular();

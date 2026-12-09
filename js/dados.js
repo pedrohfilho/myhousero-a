@@ -70,7 +70,7 @@ async function executar(metodo, rota, corpo, mensagemOk) {
     avisar(e.message, 'erro');
     if (!Api.token && Dados.eu) {
       await Dados.carregar().catch(() => {});
-      location.hash = '#/entrar';
+      location.hash = '#/login';
     }
     return null;
   }
